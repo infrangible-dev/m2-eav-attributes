@@ -2,20 +2,33 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\EavAttributes\Controller\Adminhtml\Address\Attribute;
-
-use Infrangible\EavAttributes\Controller\Adminhtml\Address\Attribute;
-use Magento\Framework\App\Action\HttpGetActionInterface;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
-class Index extends Attribute implements HttpGetActionInterface
+
+namespace Infrangible\EavAttributes\Controller\Adminhtml\Address\Attribute;
+
+use Infrangible\EavAttributes\Block\Adminhtml\Address\Attribute;
+use Infrangible\EavAttributes\Traits\AddressAttribute;
+use Magento\Framework\View\Element\BlockInterface;
+
+/**
+ * Shows the list of the attributes of customer addresses.
+ */
+class Index extends \Infrangible\EavAttributes\Controller\Adminhtml\Attribute\Index
 {
-    public function execute()
+    use AddressAttribute;
+
+    /**
+     * Returns the class of the block with the list.
+     *
+     * @return string
+     * @phpstan-return class-string<BlockInterface>
+     */
+    protected function getListBlockClass(): string
     {
-        return $this->indexAttribute();
+        return Attribute::class;
     }
 }

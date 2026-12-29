@@ -1,16 +1,23 @@
-<?php /** @noinspection PhpDeprecationInspection */
+<?php /** @noinspection PhpDeprecationInspection Magento's attribute pages use these admin blocks as well */
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\EavAttributes\Block\Adminhtml\Attribute\Edit\Tab\Properties;
 
+use DateTimeZone;
+use Exception;
 use Infrangible\BackendWidget\Helper\Form;
 use Magento\Backend\Block\Template\Context;
 use Magento\Backend\Block\Widget\Form\Generic;
 use Magento\Eav\Block\Adminhtml\Attribute\PropertyLocker;
 use Magento\Eav\Helper\Data;
 use Magento\Eav\Model\Entity\Attribute;
-use Magento\Framework\App\ObjectManager;
 use Magento\Framework\Data\Form\Element\Fieldset;
 use Magento\Framework\Data\FormFactory;
 use Magento\Framework\Exception\LocalizedException;
@@ -18,51 +25,53 @@ use Magento\Framework\Registry;
 use Magento\Framework\Stdlib\DateTime;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * The advanced properties of an attribute.
  */
-class Advanced extends Generic
+abstract class Advanced extends Generic
 {
-    /** @var Form */
-    protected $formHelper;
-
-    /** @var Data */
-    protected $eavHelper;
-
-    /** @var PropertyLocker */
-    private $propertyLocker;
-
+    /**
+     * @param Context $context
+     * @param Registry $registry
+     * @param FormFactory $formFactory
+     * @param Form $formHelper
+     * @param Data $eavHelper
+     * @param PropertyLocker $propertyLocker
+     * @param array $data
+     * @phpstan-param array<string, mixed> $data
+     */
     public function __construct(
         Context $context,
         Registry $registry,
         FormFactory $formFactory,
-        Form $formHelper,
-        Data $eavHelper,
+        protected Form $formHelper,
+        protected Data $eavHelper,
+        protected PropertyLocker $propertyLocker,
         array $data = []
     ) {
-        $this->formHelper = $formHelper;
-        $this->eavHelper = $eavHelper;
-
-        parent::__construct(
-            $context,
-            $registry,
-            $formFactory,
-            $data
-        );
+        parent::__construct($context, $registry, $formFactory, $data);
     }
 
     /**
+     * Adds the fields of the entity type.
+     *
+     * @param Fieldset $fieldSet
+     * @param Attribute $attribute
+     *
+     * @return void
+     */
+    abstract protected function addEntityFields(Fieldset $fieldSet, Attribute $attribute): void;
+
+    /**
+     * Prepares the fields.
+     *
+     * @return $this
      * @throws LocalizedException
      */
-    protected function _prepareForm(): Advanced
+    protected function _prepareForm(): static
     {
         $attribute = $this->getAttribute();
 
-        $form = $this->formHelper->createSimpleForm(
-            'edit_form',
-            $this->getData('action')
-        );
+        $form = $this->formHelper->createSimpleForm('edit_form', $this->getUrl('*/*/save'));
 
         $fieldSet = $form->addFieldset(
             'advanced_fieldset',
@@ -72,143 +81,129 @@ class Advanced extends Generic
         $this->formHelper->addSimpleTextFieldWithNoteAndClass(
             $fieldSet,
             'attribute_code',
-            __('Attribute Code')->render(),
-            __(
+            (string)__('Attribute Code'),
+            (string)__(
                 'This is used internally. Make sure you don\'t use spaces or more than %1 symbols.',
                 Attribute::ATTRIBUTE_CODE_MAX_LENGTH
-            )->render(),
-            sprintf(
-                'validate-code validate-length maximum-length-%d',
-                Attribute::ATTRIBUTE_CODE_MAX_LENGTH
-            )
+            ),
+            sprintf('validate-code validate-length maximum-length-%d', Attribute::ATTRIBUTE_CODE_MAX_LENGTH),
+            false,
+            false,
+            (bool)$attribute->getId()
         );
 
-        $this->formHelper->addSimpleTextFieldWithValue(
-            $fieldSet,
-            'default_value_text',
-            __('Default Value')->render(),
-            $attribute->getDefaultValue()
-        );
-
-        $this->formHelper->addSimpleYesNoField(
-            $fieldSet,
-            'default_value_yesno',
-            __('Default Value')->render()
-        );
-
-        $this->formHelper->addSimpleDateFieldWithValue(
-            $fieldSet,
-            'default_value_date',
-            __('Default Value')->render(),
-            $attribute->getDefaultValue()
-        );
-
-        $this->formHelper->addSimpleDateTimeFieldWithValue(
-            $fieldSet,
-            'default_value_datetime',
-            __('Default Value')->render(),
-            $this->getLocalizedDateDefaultValue()
-        );
-
-        $this->formHelper->addSimpleTextareaFieldWithValue(
-            $fieldSet,
-            'default_value_textarea',
-            __('Default Value')->render(),
-            $attribute->getDefaultValue()
-        );
+        $this->addDefaultValueFields($fieldSet, $attribute);
 
         $this->formHelper->addSimpleYesNoField(
             $fieldSet,
             'is_unique',
-            __('Unique Value')->render()
+            (string)__('Unique Value'),
+            false,
+            false,
+            $attribute->getId() && ! $attribute->getIsUserDefined()
         );
 
         $this->formHelper->addSimpleOptionsField(
             $fieldSet,
             'frontend_class',
-            __('Input Validation for Store Owner')->render(),
-            $this->eavHelper->getFrontendClasses($attribute->getEntityType()->getEntityTypeCode())
+            (string)__('Input Validation for Store Owner'),
+            $this->eavHelper->getFrontendClasses((string)$attribute->getEntityType()->getEntityTypeCode())
         );
 
-        if ($attribute->getId()) {
-            $attributeCodeElement = $form->getElement('attribute_code');
-            $attributeCodeElement->setData(
-                'disabled',
-                1
-            );
-
-            if (! $attribute->getIsUserDefined()) {
-                $isUniqueElement = $form->getElement('is_unique');
-                $isUniqueElement->setData(
-                    'disabled',
-                    1
-                );
-            }
-        }
-
-        $this->prepareEntityFields(
-            $form,
-            $fieldSet,
-            $attribute
-        );
+        $this->addEntityFields($fieldSet, $attribute);
 
         $this->setForm($form);
-        $this->getPropertyLocker()->lock($form);
+        $this->propertyLocker->lock($form);
 
         return $this;
     }
 
-    protected function _initFormValues(): Advanced
+    /**
+     * Adds a field for the default value of each input type. The script of the page shows the one that fits.
+     *
+     * @param Fieldset $fieldSet
+     * @param Attribute $attribute
+     *
+     * @return void
+     * @throws LocalizedException
+     */
+    protected function addDefaultValueFields(Fieldset $fieldSet, Attribute $attribute): void
     {
-        $this->getForm()->addValues($this->getAttribute()->getData());
+        $label = (string)__('Default Value');
+        $value = $attribute->getDefaultValue();
+        $inputType = $attribute->getFrontendInput();
 
-        return parent::_initFormValues();
-    }
-
-    private function getAttribute(): Attribute
-    {
-        return $this->_coreRegistry->registry('entity_attribute');
-    }
-
-    private function getPropertyLocker()
-    {
-        if (null === $this->propertyLocker) {
-            $this->propertyLocker = ObjectManager::getInstance()->get(PropertyLocker::class);
-        }
-
-        return $this->propertyLocker;
+        $this->formHelper->addSimpleTextFieldWithValue($fieldSet, 'default_value_text', $label, $value);
+        $this->formHelper->addSimpleYesNoField($fieldSet, 'default_value_yesno', $label);
+        $this->formHelper->addSimpleDateFieldWithValue(
+            $fieldSet,
+            'default_value_date',
+            $label,
+            $inputType === 'date' ? $value : null
+        );
+        $this->formHelper->addSimpleDateTimeFieldWithValue(
+            $fieldSet,
+            'default_value_datetime',
+            $label,
+            $inputType === 'datetime' ? $this->getLocalizedDateTime((string)$value) : null
+        );
+        $this->formHelper->addSimpleTextareaFieldWithValue($fieldSet, 'default_value_textarea', $label, $value);
     }
 
     /**
+     * Sets the values of the fields.
+     *
+     * @return $this
+     */
+    protected function _initFormValues(): static
+    {
+        $attribute = $this->getAttribute();
+
+        $this->getForm()->addValues((array)$attribute->getData());
+
+        if ($attribute->getFrontendInput() === 'boolean') {
+            $this->getForm()->addValues(['default_value_yesno' => $attribute->getDefaultValue()]);
+        }
+
+        parent::_initFormValues();
+
+        return $this;
+    }
+
+    /**
+     * Returns the attribute of the page.
+     *
+     * @return Attribute
+     */
+    protected function getAttribute(): Attribute
+    {
+        /** @var Attribute $attribute */
+        $attribute = $this->_coreRegistry->registry('entity_attribute');
+
+        return $attribute;
+    }
+
+    /**
+     * Converts a time of the database into the time zone of the shop.
+     *
+     * @param string $value
+     *
+     * @return string
      * @throws LocalizedException
      */
-    private function getLocalizedDateDefaultValue(): string
+    protected function getLocalizedDateTime(string $value): string
     {
-        $attributeObject = $this->getAttribute();
-
-        if (empty($attributeObject->getDefaultValue()) || $attributeObject->getFrontendInput() !== 'datetime') {
-            return (string)$attributeObject->getDefaultValue();
+        if ($value === '') {
+            return '';
         }
 
         try {
-            $localizedDate = $this->_localeDate->date(
-                $attributeObject->getDefaultValue(),
-                null,
-                false
-            );
-            $localizedDate->setTimezone(new \DateTimeZone($this->_localeDate->getConfigTimezone()));
-            $localizedDate = $localizedDate->format(DateTime::DATETIME_PHP_FORMAT);
-        } catch (\Exception $e) {
+            $date = $this->_localeDate->date($value, null, false);
+            $date->setTimezone(new DateTimeZone($this->_localeDate->getConfigTimezone()));
+        } catch (Exception) {
             throw new LocalizedException(__('The default date is invalid.'));
         }
 
-        return $localizedDate;
-    }
-
-    protected function prepareEntityFields(
-        \Magento\Framework\Data\Form $form,
-        Fieldset $fieldSet,
-        Attribute $attribute
-    ): void {
+        return $date->format(DateTime::DATETIME_PHP_FORMAT);
     }
 }

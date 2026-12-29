@@ -1,6 +1,12 @@
-<?php /** @noinspection PhpDeprecationInspection */
+<?php /** @noinspection PhpDeprecationInspection Magento's attribute pages use these admin blocks as well */
 
 declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
 
 namespace Infrangible\EavAttributes\Block\Adminhtml\Attribute;
 
@@ -10,96 +16,90 @@ use Magento\Backend\Block\Widget\Form\Container;
 use Magento\Eav\Model\Entity\Attribute;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * The buttons of the form of an attribute.
  */
 class Edit extends Container
 {
-    /** @var string */
-    protected $_blockGroup = 'Infrangible_EavAttributes';
-
-    /** @var Registry */
-    protected $registryHelper;
-
+    /**
+     * @param Context $context
+     * @param Registry $registryHelper
+     * @param array $data
+     * @phpstan-param array<string, mixed> $data
+     */
     public function __construct(
         Context $context,
-        Registry $registryHelper,
+        protected Registry $registryHelper,
         array $data = []
     ) {
-        $this->registryHelper = $registryHelper;
-
-        parent::__construct(
-            $context,
-            $data
-        );
+        parent::__construct($context, $data);
     }
 
-    protected function _construct()
+    /**
+     * Prepares the buttons.
+     *
+     * @return void
+     */
+    protected function _construct(): void
     {
         $this->_objectId = 'attribute_id';
+        $this->_blockGroup = 'Infrangible_EavAttributes';
+        $this->_controller = 'adminhtml_attribute';
 
         parent::_construct();
 
-        $this->buttonList->update(
-            'save',
-            'label',
-            __('Save Attribute')
-        );
+        $this->buttonList->remove('save');
 
-        $this->buttonList->update(
-            'save',
-            'class',
-            'save primary'
-        );
-
-        /** @noinspection PhpParamsInspection */
-        $this->buttonList->update(
-            'save',
-            'data_attribute',
-            ['mage-init' => ['button' => ['event' => 'save', 'target' => '#edit_form']]]
-        );
-
+        $this->addButton('save', $this->createSaveButton((string)__('Save Attribute'), 'save primary', 'save'), 1);
         $this->addButton(
             'save_and_edit_button',
-            [
-                'label'          => __('Save and Continue Edit'),
-                'class'          => 'save',
-                'data_attribute' => [
-                    'mage-init' => [
-                        'button' => ['event' => 'saveAndContinueEdit', 'target' => '#edit_form'],
-                    ],
-                ]
-            ]
+            $this->createSaveButton((string)__('Save and Continue Edit'), 'save', 'saveAndContinueEdit')
         );
 
-        /** @var Attribute $entityAttribute */
-        $entityAttribute = $this->registryHelper->registry('entity_attribute');
+        $attribute = $this->registryHelper->registry('entity_attribute');
 
-        if (! $entityAttribute || ! $entityAttribute->getIsUserDefined()) {
-            $this->buttonList->remove('delete');
+        if ($attribute instanceof Attribute && $attribute->getId() && $attribute->getIsUserDefined()) {
+            $this->buttonList->update('delete', 'label', (string)__('Delete Attribute'));
         } else {
-            $this->buttonList->update(
-                'delete',
-                'label',
-                __('Delete Attribute')
-            );
+            $this->buttonList->remove('delete');
         }
     }
 
-    public function getValidationUrl(): string
+    /**
+     * Creates a button that sends the form.
+     *
+     * @param string $label
+     * @param string $class
+     * @param string $event
+     *
+     * @return array
+     * @phpstan-return array<string, mixed>
+     */
+    protected function createSaveButton(string $label, string $class, string $event): array
     {
-        return $this->getUrl(
-            '*/*/validate',
-            ['_current' => true]
-        );
+        return [
+            'label'          => $label,
+            'class'          => $class,
+            'data_attribute' => ['mage-init' => ['button' => ['event' => $event, 'target' => '#edit_form']]]
+        ];
     }
 
+    /**
+     * Returns the URL that checks the entered data.
+     *
+     * @return string
+     */
+    public function getValidationUrl(): string
+    {
+        return $this->getUrl('*/*/validate', ['_current' => true]);
+    }
+
+    /**
+     * Returns the URL that saves the attribute.
+     *
+     * @return string
+     */
     public function getSaveUrl(): string
     {
-        return $this->getUrl(
-            '*/*/save',
-            ['_current' => true, 'back' => null]
-        );
+        return $this->getUrl('*/*/save', ['_current' => true, 'back' => null]);
     }
 }

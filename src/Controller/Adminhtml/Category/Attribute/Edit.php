@@ -1,21 +1,21 @@
-<?php /** @noinspection PhpDeprecationInspection */
+<?php
 
 declare(strict_types=1);
 
-namespace Infrangible\EavAttributes\Controller\Adminhtml\Category\Attribute;
-
-use Infrangible\EavAttributes\Controller\Adminhtml\Category\Attribute;
-use Magento\Framework\App\Action\HttpGetActionInterface;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
-class Edit extends Attribute implements HttpGetActionInterface
+
+namespace Infrangible\EavAttributes\Controller\Adminhtml\Category\Attribute;
+
+use Infrangible\EavAttributes\Traits\CategoryAttribute;
+
+/**
+ * Shows the form of an attribute of categories.
+ */
+class Edit extends \Infrangible\EavAttributes\Controller\Adminhtml\Attribute\Edit
 {
-    public function execute()
-    {
-        return $this->editAttribute();
-    }
+    use CategoryAttribute;
 }

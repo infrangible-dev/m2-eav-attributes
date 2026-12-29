@@ -1,48 +1,56 @@
-<?php /** @noinspection PhpDeprecationInspection */
+<?php /** @noinspection PhpDeprecationInspection Magento's attribute pages use these admin blocks as well */
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\EavAttributes\Block\Adminhtml\Attribute;
 
-use Magento\Backend\Block\Template\Context;
-use Magento\Backend\Helper\Data;
 use Magento\Eav\Block\Adminhtml\Attribute\Grid\AbstractGrid;
 use Magento\Eav\Model\ResourceModel\Entity\Attribute\Collection;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * The list of the attributes.
  */
 abstract class Grid extends AbstractGrid
 {
-    public function __construct(
-        Context $context,
-        Data $backendHelper,
-        array $data = []
-    ) {
+    /**
+     * Sets the route of the links.
+     *
+     * @return void
+     */
+    protected function _construct(): void
+    {
         $this->_module = 'eav_attribute';
 
-        parent::__construct(
-            $context,
-            $backendHelper,
-            $data
-        );
+        parent::_construct();
     }
 
-    protected function _prepareCollection(): Grid
+    /**
+     * Creates the collection of the entity type.
+     *
+     * @return Collection
+     */
+    abstract protected function createCollection(): Collection;
+
+    /**
+     * Prepares the attributes, without the ones that Magento hides.
+     *
+     * @return $this
+     */
+    protected function _prepareCollection(): static
     {
         $collection = $this->createCollection();
-
-        $collection->addFieldToFilter(
-            'additional_table.is_visible',
-            1
-        );
+        $collection->addFieldToFilter('additional_table.is_visible', '1');
 
         $this->setCollection($collection);
 
-        return parent::_prepareCollection();
-    }
+        parent::_prepareCollection();
 
-    abstract protected function createCollection(): Collection;
+        return $this;
+    }
 }

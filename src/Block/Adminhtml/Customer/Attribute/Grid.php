@@ -1,6 +1,12 @@
-<?php /** @noinspection PhpDeprecationInspection */
+<?php /** @noinspection PhpDeprecationInspection Magento's attribute pages use these admin blocks as well */
 
 declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
 
 namespace Infrangible\EavAttributes\Block\Adminhtml\Customer\Attribute;
 
@@ -10,30 +16,31 @@ use Magento\Customer\Model\ResourceModel\Attribute\CollectionFactory;
 use Magento\Eav\Model\ResourceModel\Entity\Attribute\Collection;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * The list of the attributes of customers.
  */
 class Grid extends \Infrangible\EavAttributes\Block\Adminhtml\Attribute\Grid
 {
-    /** @var CollectionFactory */
-    protected $collectionFactory;
-
+    /**
+     * @param Context $context
+     * @param Data $backendHelper
+     * @param CollectionFactory $collectionFactory
+     * @param array $data
+     * @phpstan-param array<string, mixed> $data
+     */
     public function __construct(
         Context $context,
         Data $backendHelper,
-        CollectionFactory $collectionFactory,
+        protected CollectionFactory $collectionFactory,
         array $data = []
     ) {
-        $this->collectionFactory = $collectionFactory;
-
-        parent::__construct(
-            $context,
-            $backendHelper,
-            $data
-        );
+        parent::__construct($context, $backendHelper, $data);
     }
 
+    /**
+     * Creates the collection of the entity type.
+     *
+     * @return Collection
+     */
     protected function createCollection(): Collection
     {
         return $this->collectionFactory->create();

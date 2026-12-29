@@ -2,63 +2,63 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\EavAttributes\Block\Adminhtml\Attribute\Edit;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+namespace Infrangible\EavAttributes\Block\Adminhtml\Attribute\Edit;
+
+use Exception;
+
+/**
+ * The tabs of the form of an attribute.
  */
 class Tabs extends \Magento\Backend\Block\Widget\Tabs
 {
+    /**
+     * Sets the title and the form of the tabs.
+     *
+     * @return void
+     */
     protected function _construct(): void
     {
         parent::_construct();
 
-        $this->setData(
-            'id',
-            'attribute_tabs'
-        );
+        $this->setData('id', 'attribute_tabs');
         $this->setDestElementId('edit_form');
-        $this->setData(
-            'title',
-            __('Attribute Information')
-        );
+        $this->setData('title', __('Attribute Information'));
     }
 
     /**
-     * @throws \Exception
+     * Adds the tabs.
+     *
+     * @return $this
+     * @throws Exception
      */
-    protected function _beforeToHtml()
+    protected function _beforeToHtml(): static
     {
-        $this->addTab(
-            'properties',
-            [
-                'label'   => __('Properties'),
-                'title'   => __('Properties'),
-                'content' => $this->getChildHtml('properties'),
-                'active'  => true
-            ]
-        );
+        $tabs = [
+            'properties' => __('Properties'),
+            'labels'     => __('Manage Labels'),
+            'storefront' => __('Storefront Properties')
+        ];
 
-        $this->addTab(
-            'labels',
-            [
-                'label'   => __('Manage Labels'),
-                'title'   => __('Manage Labels'),
-                'content' => $this->getChildHtml('labels')
-            ]
-        );
+        foreach ($tabs as $tabId => $label) {
+            $this->addTab(
+                $tabId,
+                [
+                    'label'   => $label,
+                    'title'   => $label,
+                    'content' => $this->getChildHtml($tabId),
+                    'active'  => $tabId === 'properties'
+                ]
+            );
+        }
 
-        $this->addTab(
-            'storefront',
-            [
-                'label'   => __('Storefront Properties'),
-                'title'   => __('Storefront Properties'),
-                'content' => $this->getChildHtml('storefront')
-            ]
-        );
+        parent::_beforeToHtml();
 
-        return parent::_beforeToHtml();
+        return $this;
     }
 }
