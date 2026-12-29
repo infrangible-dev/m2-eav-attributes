@@ -19,6 +19,14 @@ an input validation. Attributes with the input types "Dropdown" and "Multiple Se
 - WYSIWYG Enabled: text areas get the editor of Magento. This is the same as the input type "Text Editor".
 - Additional input types: Price and Media Image
 
+The form of the categories (Catalog > Categories) shows the attributes in the section "Additional Attributes", sorted by
+their position. This also applies to attributes that were created by a setup script. Not shown are
+
+- attributes that already have a field in the form, from Magento or another module,
+- the internal attributes of Magento, for example the path of the category,
+- attributes that are not visible (`is_visible` is 0). A setup script can hide an attribute this way.
+- attributes that do not belong to the attribute set of the categories, because Magento does not save their values.
+
 ### Customer and address attributes
 
 - Customer Forms: the forms that contain the attribute. If no form is selected, the attribute is not shown anywhere.
@@ -34,9 +42,9 @@ columns in the table of the customers, are rejected, because their values would 
 
 ## Good to know
 
-- The module manages the attributes, but does not add fields to forms. In the admin, Magento shows customer
-  attributes by itself. The form of the categories, and the registration and account pages of the shop, only contain a new
-  attribute if the theme or another module adds the field.
+- In the admin, Magento shows customer attributes in the form of the customers by itself. The registration and account
+  pages of the shop only contain a new attribute if the theme or another module adds the field. The same applies to the
+  output of category attributes in the shop.
 - New attributes are added to the default attribute set of their entity, because Magento does not save their values
   otherwise. When updating from version 1, this is done for the category attributes that were created with it.
 - New category attributes do not create a field in the search index of the products.

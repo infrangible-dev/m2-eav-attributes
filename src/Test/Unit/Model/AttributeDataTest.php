@@ -12,6 +12,7 @@ namespace Infrangible\EavAttributes\Test\Unit\Model;
 
 use Infrangible\EavAttributes\Model\AttributeData;
 use Magento\Catalog\Helper\Product;
+use Magento\Catalog\Model\Category\Attribute\Backend\Image;
 use Magento\Catalog\Model\Product\Attribute\Frontend\Inputtype\Presentation;
 use Magento\Catalog\Model\ResourceModel\Eav\Attribute as CategoryAttribute;
 use Magento\Eav\Model\Entity\Attribute;
@@ -76,6 +77,23 @@ class AttributeDataTest extends TestCase
         $data = $attributeData->prepare($attribute, ['frontend_input' => 'texteditor', 'is_wysiwyg_enabled' => '0']);
         $this->assertSame(1, $data[ 'is_wysiwyg_enabled' ]);
         $this->assertSame('textarea', $data[ 'frontend_input' ]);
+    }
+
+    /**
+     * Tests that only the images of categories get the model that saves the uploaded file.
+     *
+     * @return void
+     */
+    public function testCategoryImage(): void
+    {
+        $attributeData = $this->createAttributeData();
+        $attribute = $this->createAttribute(CategoryAttribute::class, null);
+
+        $data = $attributeData->prepare($attribute, ['frontend_input' => 'media_image']);
+        $this->assertSame(Image::class, $data[ 'backend_model' ]);
+
+        $data = $attributeData->prepare($attribute, ['frontend_input' => 'text']);
+        $this->assertNull($data[ 'backend_model' ]);
     }
 
     /**

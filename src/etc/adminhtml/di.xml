@@ -9,4 +9,7 @@
     <type name="Magento\Elasticsearch\Model\Indexer\IndexerHandler">
         <plugin name="infrangible_eavattributes" type="Infrangible\EavAttributes\Plugin\Elasticsearch\Model\Indexer\IndexerHandler"/>
     </type>
+    <type name="Magento\Catalog\Model\Category\DataProvider">
+        <plugin name="infrangible_eavattributes" type="Infrangible\EavAttributes\Plugin\Catalog\Model\Category\DataProvider"/>
+    </type>
 </config>

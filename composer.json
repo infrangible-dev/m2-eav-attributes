@@ -2,7 +2,7 @@
     "name": "infrangible/m2-eav-attributes",
     "description": "Adds admin screens to create, edit and delete category, customer and customer address attributes, just like product attributes in standard Magento.",
     "type": "magento2-module",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "license": "MIT",
     "keywords": [
         "Magento",
@@ -35,7 +35,8 @@
         "magento/module-catalog": "~104.0.6",
         "magento/module-customer": "~103.0.6",
         "magento/module-eav": "~102.1.6",
-        "magento/module-elasticsearch": "~101.0.6"
+        "magento/module-elasticsearch": "~101.0.6",
+        "magento/module-ui": "~101.2.6"
     },
     "require-dev": {
         "infrangible/phpstan-magento": "~1.2.0"

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Infrangible\EavAttributes\Model;
 
+use Magento\Catalog\Model\Category\Attribute\Backend\Image;
 use Magento\Catalog\Helper\Product;
 use Magento\Catalog\Model\Product\Attribute\Frontend\Inputtype\Presentation;
 use Magento\Catalog\Model\ResourceModel\Eav\Attribute as CategoryAttribute;
@@ -65,6 +66,11 @@ class AttributeData
         } else {
             $data[ 'source_model' ] = $this->productHelper->getAttributeSourceModelByInputType($inputType);
             $data[ 'backend_model' ] = $this->productHelper->getAttributeBackendModelByInputType($inputType);
+
+            if ($isCategoryAttribute && $inputType === 'media_image') {
+                $data[ 'backend_model' ] = Image::class;
+            }
+
             $data[ 'backend_type' ] = $attribute->getBackendTypeByInput($inputType);
             $data[ 'is_user_defined' ] = 1;
         }

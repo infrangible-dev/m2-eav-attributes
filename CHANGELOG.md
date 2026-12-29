@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0
+
+### Added
+
+- The form of the categories shows all visible attributes that have no field yet in the section "Additional
+  Attributes", also attributes that were created by a setup script.
+
+### Fixed
+
+- Images could not be saved in category attributes with the input type "Media Image". The update also corrects existing
+  attributes.
+
 ## 2.0.0
 
 ### Breaking changes
